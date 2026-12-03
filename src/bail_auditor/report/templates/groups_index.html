@@ -1,0 +1,17 @@
+{% extends "base.html" %}
+{% block content %}
+<h1>Comparison groups</h1>
+<p>Cases are compared only with cases of the same crime type and bail type. {{ gv.n_insufficient }} of {{ gv.groups|length }} groups have too few cases to compare.</p>
+<div class="table-wrap">
+<table>
+  <thead><tr><th>Group</th><th>Cases</th><th>Granted</th><th>Denied</th><th>Grant rate</th><th>Regions</th><th>Status</th></tr></thead>
+  <tbody>
+  {% for g in gv.groups %}
+  <tr><td><a href="{{ g.slug }}.html">{{ g.name }}</a></td><td class="num">{{ g.n }}</td><td class="num">{{ g.grants }}</td>
+      <td class="num">{{ g.denials }}</td><td class="num">{{ g.grant_rate }}</td><td class="num">{{ g.regions }}</td>
+      <td>{{ g.status_phrase }}</td></tr>
+  {% endfor %}
+  </tbody>
+</table>
+</div>
+{% endblock %}

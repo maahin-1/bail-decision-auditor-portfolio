@@ -1,0 +1,18 @@
+{
+  "files": {
+    "bundle": {
+      "bytes": 170402,
+      "path": "bundle.json",
+      "sha256": "2011f5b612fe7793a8d767bcf43a2ae3cc0af5b4d6805c781888556303581765"
+    },
+    "manifest": {
+      "bytes": 4132,
+      "path": "manifest.json",
+      "sha256": "d41c6767cf976b3271bc9a89a4c321c0e40b9c534c078edacda0b6bcfff429cf"
+    }
+  },
+  "path": "releases/477c29aaf84679a7-c2589f57b00e",
+  "profile": "public",
+  "release_id": "477c29aaf84679a7",
+  "schema": 1
+}

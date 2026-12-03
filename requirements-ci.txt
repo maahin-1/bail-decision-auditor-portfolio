@@ -1,0 +1,14 @@
+# Environment for the private-data-free checks (CI and the public clone): the pinned CPU benchmark environment plus the packages the rest of
+# the test suite imports. No torch, no transformers, no GPU. These exact versions were installed into a fresh virtual environment built from
+# the public candidate files only (Python 3.13, Windows 11, December 2026), and the test suite was run there (docs/REPRODUCE.md, path a).
+-r requirements-benchmark-cpu.txt
+jinja2==3.1.6
+defusedxml==0.7.1
+pypdf==7.2.0
+requests==2.34.2
+huggingface_hub==2.5.0
+datasets==5.2.0
+dill==0.4.1
+multiprocess==0.70.19
+xxhash==4.1.0
+fsspec==2026.9.0

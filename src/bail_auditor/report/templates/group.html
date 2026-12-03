@@ -1,0 +1,21 @@
+{% extends "base.html" %}
+{% block content %}
+<p class="crumb"><a href="index.html">Comparison groups</a> / {{ g.name }}</p>
+<h1>{{ g.name }}</h1>
+<p>{{ g.status_phrase }}.</p>
+<dl class="facts">
+  <dt>Cases</dt><dd>{{ g.n }}</dd>
+  <dt>Granted / denied</dt><dd>{{ g.grants }} / {{ g.denials }}</dd>
+  <dt>Grant rate</dt><dd>{{ g.grant_rate }}</dd>
+  <dt>Regions represented</dt><dd>{{ g.regions }}</dd>
+</dl>
+<h2>Cases by region</h2>
+<table>
+  <thead><tr><th>Region</th><th>Cases in this group</th></tr></thead>
+  <tbody>
+  {% for r in g.by_region %}
+  <tr><td>{% if r.slug %}<a href="{{ root }}regions/{{ r.slug }}.html">{{ r.name }}</a>{% else %}{{ r.name }}{% endif %}</td><td class="num">{{ r.n }}</td></tr>
+  {% endfor %}
+  </tbody>
+</table>
+{% endblock %}

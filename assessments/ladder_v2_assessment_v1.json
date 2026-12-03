@@ -1,0 +1,29 @@
+{
+  "assessment_version": 1,
+  "assessed": "2026-11-11",
+  "experiment": "larger-data classifier ladder (v2)",
+  "source": {
+    "file": "ladder_v2.json",
+    "sha256": "9f5c4252a71780c0e7a382061ad83f36b55ef067bc561a276e8c3ad2245a1239"
+  },
+  "intended_interpretation": "Adding the start of the order text to court and offence type improves prediction of the outcome, which would show that the facts of an order carry information about how it is decided.",
+  "numerical_gate": true,
+  "data_validity_gate": false,
+  "claim_allowed": false,
+  "validity_reasons": [
+    "Leakage control: a classifier reading only the end of the order reaches macro-F1 0.984, because the order's closing text states its outcome.",
+    "The start of the order is not reliably free of the outcome: among its 30 most influential terms, decision wording appears (absolute, allowed, dismissed, inclined, infructuous, not fit, not supported, rejected). A phrase mask is not a guarantee of outcome blindness.",
+    "The gain of the text model over court and offence type (0.537 to 0.810) is therefore not evidence about facts.",
+    "The train, validation and test split groups orders by identical start text, not by underlying matter, so related orders can fall on both sides."
+  ],
+  "historical": {
+    "macro_f1": {
+      "A_court_only": 0.4329,
+      "B_structured": 0.537,
+      "C_text_plus_structured": 0.8095,
+      "T_tail_control": 0.9844
+    },
+    "numerical_pass_recorded_as": "bar_met"
+  },
+  "note": "The original result is unchanged. Its scores and numerical pass stand as a record of what was measured; this assessment says what they do not show."
+}

@@ -1,0 +1,18 @@
+{
+  "plan_id": "kerala_bailtype_v1",
+  "purpose": "Validate the order-text bail-type rule (regular or anticipatory) for Kerala, the target court whose case type mixes both. Reviewers record bail_type from the order, with the full document available.",
+  "version_note": "Template. Not frozen. Numeric fields are for the reviewer to set after sample-design review.",
+  "strata_columns": ["year", "bail_type"],
+  "per_stratum": null,
+  "reserve_per_stratum": null,
+  "seed": 20261113,
+  "replacement_policy": "An order whose file cannot be read is replaced by the next reserve order of the same stratum, in the seeded order drawn in advance; every replacement is logged.",
+  "expected_margin_at_p": null,
+  "subgroup_minimum": null,
+  "pass_rule": null,
+  "abstain_rule": null,
+  "approved_by": null,
+  "frame": "Kerala rows of features_v2_validated4_parser2_status1_ruleB.parquet, with bail_type from the lenient rule and a second column holding the strict rule's value",
+  "fields_to_review": ["bail_type", "proceeding_type", "result_clarity"],
+  "second_reader": "At least the anticipatory stratum and every row where the strict and lenient rules differ."
+}

@@ -1,0 +1,18 @@
+{
+  "plan_id": "ildc_adjudication_v1",
+  "purpose": "Adjudicate the quarantined ILDC rows: for each, decide from the full document what kind of proceeding it is and whether the court granted or denied bail, so that a row may enter a validated bail benchmark only with a human-supplied target. ILDC's own label is kept unchanged beside the adjudication.",
+  "version_note": "Template. Not frozen. This exercise reviews all 137 quarantined rows unless the reviewer decides a sample suffices; the adjudication file feeds ingestion.target_status.apply_adjudications.",
+  "strata_columns": ["source_label"],
+  "per_stratum": null,
+  "reserve_per_stratum": null,
+  "seed": 20261115,
+  "replacement_policy": "Not applicable when every quarantined row is reviewed; a row whose full text is unreadable stays quarantined.",
+  "expected_margin_at_p": null,
+  "subgroup_minimum": null,
+  "pass_rule": null,
+  "abstain_rule": null,
+  "approved_by": null,
+  "frame": "data/processed/unified_cases.targets_v2.csv, rows with bail_target_status quarantined_inferred",
+  "fields_to_review": ["proceeding_type", "substantive_outcome", "result_clarity"],
+  "second_reader": "Every row read twice, because a wrong target here would enter a validated benchmark."
+}

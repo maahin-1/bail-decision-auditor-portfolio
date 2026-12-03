@@ -1,0 +1,18 @@
+{
+  "plan_id": "jharkhand_rule_v1",
+  "purpose": "Check, by year and bail type, the group-level rule that labels Jharkhand orders with the disposal wording Bail as granted. Reviewers record substantive_outcome for each order from its operative part.",
+  "version_note": "Template. Not frozen. The 130 additional Jharkhand second reads are a separate, planned exercise and are not a fresh held-out replication of the earlier checks.",
+  "strata_columns": ["year", "bail_type", "rule_recovered"],
+  "per_stratum": null,
+  "reserve_per_stratum": null,
+  "seed": 20261114,
+  "replacement_policy": "An order whose file cannot be read is replaced by the next reserve order of the same stratum, in the seeded order drawn in advance; every replacement is logged.",
+  "expected_margin_at_p": null,
+  "subgroup_minimum": null,
+  "pass_rule": null,
+  "abstain_rule": null,
+  "approved_by": null,
+  "frame": "Jharkhand rows of features_v2_validated4_parser2_status1_ruleB.parquet",
+  "fields_to_review": ["substantive_outcome", "multiple_or_partial_result", "result_clarity"],
+  "second_reader": "A second reader labels the rule-recovered strata; disagreements go to adjudication."
+}

@@ -1,0 +1,6 @@
+text,label,name
+"The accused sought regular bail under Section 439 CrPC citing prolonged custody.",1,case_bail_granted
+"The appellant's anticipatory bail application under Section 438 CrPC was rejected by the trial court.",0,case_bail_denied
+"This appeal concerns a contractual dispute over payment of dues between two companies.",1,case_civil_1
+"The tribunal examined a service matter regarding pension entitlement of a retired employee.",0,case_service_1
+"The court considered a land acquisition compensation dispute under the Land Acquisition Act.",1,case_land_1

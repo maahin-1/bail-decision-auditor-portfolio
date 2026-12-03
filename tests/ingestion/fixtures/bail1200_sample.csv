@@ -1,0 +1,6 @@
+case_id,court,ipc_sections,bail_outcome,facts
+101,Delhi High Court,"302, 34",Bail Granted,"Accused was released after review of custody period and lack of direct evidence."
+102,Bombay High Court,"420",Bail Denied,"Application rejected due to flight risk and severity of the economic offence."
+103,Punjab and Haryana High Court,"376",Bail Rejected,"Court found a prima facie case sufficient to deny bail at this stage."
+104,Karnataka High Court,"498A / 34",Bail Granted,"Custody period served exceeded the statutory threshold, warranting release."
+105,Madras High Court,"['120B', '121', '121A']",Granted,"Accused was released on conditions after review of the conspiracy charges."

@@ -1,0 +1,98 @@
+{
+  "spec_version": "historical_runs_v1",
+  "rule": "A figure enters the inventory only if it is read from a surviving artifact at a declared key path, or quoted from a surviving document where the quote is verified verbatim at inventory time. A run whose artifacts are absent is marked historical_summary_only. No metric is recomputed or reconstructed, and these runs are never merged into one leaderboard with the development/CV benchmark. 'figures' (used by the dashboard export) point at a verified document quote or a value read from an artifact; the export refuses a figure whose source is absent.",
+  "runs": [
+    {
+      "run_id": "phase2_inlegalbert_finetune_2026-10",
+      "group": "InLegalBERT versus lexical classification",
+      "title": "InLegalBERT fine-tuning versus TF-IDF + logistic regression (200-case test split, 3 seeds)",
+      "date": "2026-10-06",
+      "task": "bail outcome (granted/denied) from masked fact summaries",
+      "data_population": "unified table of 1,337 cases: Bail1200 (1,200) plus 137 ILDC rows whose inferred bail target is now quarantined; historical mode",
+      "expected_artifacts": ["artifacts/phase2/metrics.json", "artifacts/phase2/splits.csv", "artifacts/phase2/embedding_index.csv"],
+      "documents": [
+        {"path": "docs/HISTORICAL_EVIDENCE.md", "quote": "mean test macro-F1 was 0.674 against 0.715 for TF-IDF + logistic regression on the same split"},
+        {"path": "docs/HISTORICAL_EVIDENCE.md", "quote": "Mean test macro-F1 over the 3 seeds: 0.674 (required >= 0.700)."}
+      ],
+      "figures": [
+        {"label": "Fine-tuned InLegalBERT, mean test macro-F1 over 3 seeds", "value": 0.674, "document": 0, "anchor": "mean test macro-F1 was 0.674 against"},
+        {"label": "TF-IDF + logistic regression, test macro-F1 on the same split", "value": 0.715, "document": 0, "anchor": "0.715 for TF-IDF + logistic regression"},
+        {"label": "Required mean test macro-F1 (gate set in advance)", "value": 0.7, "document": 1, "shown": "0.700", "anchor": "required >= 0.700"}
+      ],
+      "public_note": "The gate was not met and no fine-tuned embeddings were produced. The original run's metrics file is not present here, so these figures survive only as written summaries.",
+      "comparability": "not comparable with the development/CV benchmark: different population (includes 137 now-quarantined ILDC rows), a single consumed 200-case test split, a different majority-baseline definition, and a selection gate on the same test split"
+    },
+    {
+      "run_id": "phase2b_outcome_blind_representations_2026-10",
+      "group": "Representation retrieval",
+      "title": "Outcome-blind representation lift (base InLegalBERT, TF-IDF + SVD)",
+      "date": "2026-10-06",
+      "task": "does an embedding group cases by offense-section structure (lift against a bar of 2.0)",
+      "data_population": "the same mixed unified table, historical mode",
+      "expected_artifacts": ["artifacts/phase2b"],
+      "documents": [
+        {"path": "docs/HISTORICAL_EVIDENCE.md", "quote": "Base InLegalBERT (mean-pooled) | 0.6633 | 0.3461 | 1.917 | No"},
+        {"path": "docs/HISTORICAL_EVIDENCE.md", "quote": "TF-IDF + SVD (256) | 0.6565 | 0.3461 | 1.897 | No"},
+        {"path": "docs/WRITEUP.md", "quote": "lift 1.917 and 1.897 against a bar of 2.0"}
+      ],
+      "figures": [
+        {"label": "Base InLegalBERT (mean-pooled), lift", "value": 1.917, "document": 0, "anchor": "Base InLegalBERT (mean-pooled) | 0.6633 | 0.3461 | 1.917"},
+        {"label": "TF-IDF + SVD (256), lift", "value": 1.897, "document": 1, "anchor": "TF-IDF + SVD (256) | 0.6565 | 0.3461 | 1.897"},
+        {"label": "Bar set in advance", "value": 2.0, "document": 2, "shown": "2.0", "anchor": "a bar of 2.0"}
+      ],
+      "public_note": "Neither representation reached the bar, so the audit uses simple rule-based groups. The original run's output files are not present here.",
+      "comparability": "a grouping-structure check, not a classification result; cannot be placed beside macro-F1 results, and not comparable with the development/CV benchmark"
+    },
+    {
+      "run_id": "decision_model_experiment_2026-10",
+      "group": "Decision calibration",
+      "title": "Decision model experiment: calibrated TF-IDF baseline versus a fine-tuned Laya model",
+      "date": "2026-10-17",
+      "task": "bail outcome with Brier score, macro-F1 and accuracy on a 200-case test split",
+      "data_population": "unified table of 1,337 cases including the 137 now-quarantined ILDC rows, historical mode",
+      "expected_artifacts": ["artifacts/decision_experiment/decision_experiment.json"],
+      "artifact_values": [
+        {"artifact": "artifacts/decision_experiment/decision_experiment.json", "key_path": "arms/tfidf_lr_platt/raw/brier", "meaning": "calibrated lexical baseline, Brier"},
+        {"artifact": "artifacts/decision_experiment/decision_experiment.json", "key_path": "arms/tfidf_lr_platt/raw/macro_f1", "meaning": "calibrated lexical baseline, macro-F1"},
+        {"artifact": "artifacts/decision_experiment/decision_experiment.json", "key_path": "arms/tfidf_lr_platt/raw/accuracy", "meaning": "calibrated lexical baseline, accuracy"},
+        {"artifact": "artifacts/decision_experiment/decision_experiment.json", "key_path": "arms/laya_ft/val_platt/brier", "meaning": "calibrated fine-tuned Laya, Brier"},
+        {"artifact": "artifacts/decision_experiment/decision_experiment.json", "key_path": "arms/laya_ft/val_platt/macro_f1", "meaning": "calibrated fine-tuned Laya, macro-F1"},
+        {"artifact": "artifacts/decision_experiment/decision_experiment.json", "key_path": "arms/laya_ft/val_platt/accuracy", "meaning": "calibrated fine-tuned Laya, accuracy"}
+      ],
+      "documents": [],
+      "figures": [
+        {"label": "Calibrated lexical baseline, Brier (lower is better)", "artifact_value": 0, "meaning": "calibrated lexical baseline, Brier"},
+        {"label": "Calibrated lexical baseline, macro-F1", "artifact_value": 1, "meaning": "calibrated lexical baseline, macro-F1"},
+        {"label": "Calibrated fine-tuned Laya model, Brier (lower is better)", "artifact_value": 3, "meaning": "calibrated fine-tuned Laya, Brier"},
+        {"label": "Calibrated fine-tuned Laya model, macro-F1", "artifact_value": 4, "meaning": "calibrated fine-tuned Laya, macro-F1"}
+      ],
+      "public_note": "The larger model did not improve on the lexical baseline. The saved result file is present; the training run itself is not rerun here.",
+      "comparability": "the lexical arm here (Platt-calibrated, macro-F1 about .695) is a different experimental context from the .715 phase 2 TF-IDF figure; do not treat them as one series. Population includes quarantined ILDC rows, and the 200-case test is consumed. Not comparable with the development/CV benchmark"
+    },
+    {
+      "run_id": "head_tail_text_ladder_v2_2026-10",
+      "group": "Head, tail and structured controls",
+      "title": "Text ladder on the larger data: court only, structured, head text plus structured, and a tail control",
+      "date": "2026-10",
+      "task": "bail outcome on the wider High Court sample, with a deliberate outcome-bearing tail control",
+      "data_population": "model text from the larger parsed High Court orders (not Bail1200 summaries)",
+      "expected_artifacts": ["artifacts/awsdata/ladder_v2.json"],
+      "artifact_values": [
+        {"artifact": "artifacts/awsdata/ladder_v2.json", "key_path": "models/C_text_plus_structured/macro_f1", "meaning": "head text plus structured fields, macro-F1"},
+        {"artifact": "artifacts/awsdata/ladder_v2.json", "key_path": "models/T_tail_control/macro_f1", "meaning": "tail-of-order control, macro-F1 (outcome-bearing language)"},
+        {"artifact": "artifacts/awsdata/ladder_v2.json", "key_path": "test_grant_rate", "meaning": "granted share of the test split"},
+        {"artifact": "artifacts/awsdata/ladder_v2.json", "key_path": "models/A_court_only/macro_f1", "meaning": "court only, macro-F1"},
+        {"artifact": "artifacts/awsdata/ladder_v2.json", "key_path": "models/B_structured/macro_f1", "meaning": "structured fields, macro-F1"}
+      ],
+      "documents": [],
+      "figures": [
+        {"label": "Court only, macro-F1", "artifact_value": 3, "meaning": "court only, macro-F1"},
+        {"label": "Structured fields, macro-F1", "artifact_value": 4, "meaning": "structured fields, macro-F1"},
+        {"label": "Start of order + structured fields, macro-F1", "artifact_value": 0, "meaning": "head text plus structured fields, macro-F1"},
+        {"label": "End of order (leakage control), macro-F1", "artifact_value": 1, "meaning": "tail-of-order control, macro-F1 (outcome-bearing language)"}
+      ],
+      "public_note": "The numerical bar was met, but the evaluation is judged not valid evidence: the end of an order states its outcome and the start still carries decision wording.",
+      "comparability": "a different population and text source; the high tail-control score reflects outcome-bearing language and invalidates a facts-only reading. Not comparable with the development/CV benchmark"
+    }
+  ]
+}

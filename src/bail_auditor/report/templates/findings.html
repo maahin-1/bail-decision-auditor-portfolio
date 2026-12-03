@@ -1,0 +1,51 @@
+{% extends "base.html" %}
+{% block content %}
+<h1>Findings and how they hold up</h1>
+{% if fv.flagged %}
+<p>Regions flagged by the main analysis are listed first. Stress tests were added after the pre-registered result was known; they never change a pre-registered status.</p>
+{% else %}
+<p>No region was flagged by the pre-registered analysis.</p>
+{% endif %}
+
+{% for r in fv.flagged %}
+<section class="card">
+  <h2><a href="regions/{{ r.slug }}.html">{{ r.name }}</a> <span class="badge s-{{ r.status|replace(' ', '-') }}">{{ r.status_short }}</span></h2>
+  <p>{{ r.sentence }} That is {{ r.observed_rate }} against {{ r.expected_rate }} expected ({{ r.diff }}): {{ r.direction }}.</p>
+  <p>{{ r.status_phrase }}</p>
+  <h3>Pre-registered checks</h3>
+  <table>
+    <thead><tr><th>Analysis</th><th>Cases</th><th>q-value</th><th>Flagged</th></tr></thead>
+    <tbody>
+    {% for c in r.checks %}
+    <tr><td>{{ c.name }}</td><td class="num">{{ c.n }}</td><td class="num">{{ c.q }}</td>
+        <td>{% if not c.tested %}Not tested (too few cases){% elif c.flagged %}Yes{% else %}No{% endif %}</td></tr>
+    {% endfor %}
+    </tbody>
+  </table>
+  <h3>Stress tests added afterwards</h3>
+  <table>
+    <thead><tr><th>Check</th><th>Kind</th><th>Difference</th><th>q-value</th><th>Still flagged</th></tr></thead>
+    <tbody>
+    {% for s in r.stress %}
+    <tr><td>{{ s.name }}</td><td>{{ s.kind }}</td><td class="num">{{ s.diff }}</td><td class="num">{{ s.q }}</td>
+        <td>{% if not s.tested %}Not tested{% elif s.flagged %}Yes{% else %}No{% endif %}</td></tr>
+    {% endfor %}
+    </tbody>
+  </table>
+</section>
+{% endfor %}
+
+{% if fv.later %}
+<h2>Flagged only under an added stress test</h2>
+<p>These regions were not flagged by the pre-registered analysis. They appear here because an added check, run after the result was known, flagged them. This is shown for completeness and is not a finding.</p>
+<table>
+  <thead><tr><th>Region</th><th>Check</th><th>Added</th><th>Difference</th><th>q-value</th><th>Direction</th></tr></thead>
+  <tbody>
+  {% for l in fv.later %}
+  <tr><td><a href="regions/{{ l.slug }}.html">{{ l.name }}</a></td><td>{{ l.test }}</td><td>{{ l.date }}</td>
+      <td class="num">{{ l.diff }}</td><td class="num">{{ l.q }}</td><td>{{ l.direction }}</td></tr>
+  {% endfor %}
+  </tbody>
+</table>
+{% endif %}
+{% endblock %}

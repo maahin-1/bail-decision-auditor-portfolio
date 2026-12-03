@@ -1,0 +1,52 @@
+{% extends "base.html" %}
+{% block content %}
+<p class="crumb"><a href="index.html">Regions</a> / {{ r.name }}</p>
+<h1>{{ r.name }} <span class="badge s-{{ r.status|replace(' ', '-') }}">{{ r.status_short }}</span></h1>
+<p class="lead">{{ r.sentence }}</p>
+<dl class="facts">
+  <dt>Granted</dt><dd>{{ r.observed_grants }} of {{ r.n }} ({{ r.observed_rate }})</dd>
+  <dt>Expected</dt><dd>{{ r.expected_grants }} ({{ r.expected_rate }})</dd>
+  <dt>Difference</dt><dd>{{ r.diff }}: {{ r.direction }}</dd>
+  <dt>p-value / q-value</dt><dd>{{ r.p }} / {{ r.q }}</dd>
+</dl>
+<p>{{ r.status_phrase }}</p>
+<p>{{ r.peeling }}</p>
+
+<h2>Pre-registered checks</h2>
+<table>
+  <thead><tr><th>Analysis</th><th>Cases</th><th>q-value</th><th>Flagged</th><th>Direction</th></tr></thead>
+  <tbody>
+  {% for c in r.checks %}
+  <tr><td>{{ c.name }}</td><td class="num">{{ c.n }}</td><td class="num">{{ c.q }}</td>
+      <td>{% if not c.tested %}Not tested (too few cases){% elif c.flagged %}Yes{% else %}No{% endif %}</td>
+      <td>{{ c.direction }}</td></tr>
+  {% endfor %}
+  </tbody>
+</table>
+
+<h2>Stress tests added afterwards</h2>
+<table>
+  <thead><tr><th>Check</th><th>Kind</th><th>Difference</th><th>q-value</th><th>Flagged</th></tr></thead>
+  <tbody>
+  {% for s in r.stress %}
+  <tr><td>{{ s.name }}</td><td>{{ s.kind }}</td><td class="num">{{ s.diff }}</td><td class="num">{{ s.q }}</td>
+      <td>{% if not s.tested %}Not tested{% elif s.flagged %}Yes{% else %}No{% endif %}</td></tr>
+  {% endfor %}
+  </tbody>
+</table>
+
+{% if r.cases is not none %}
+<h2>Cases behind this result</h2>
+<p>Every eligible case from this region, not only the ones that differ. References are anonymous.</p>
+<div class="table-wrap">
+<table>
+  <thead><tr><th>Case reference</th><th>Court</th><th>Year</th><th>Comparison group</th></tr></thead>
+  <tbody>
+  {% for c in r.cases %}
+  <tr><td>{{ c.case_id }}</td><td>{{ c.court }}</td><td class="num">{{ c.year }}</td><td>{{ c.group }}</td></tr>
+  {% endfor %}
+  </tbody>
+</table>
+</div>
+{% endif %}
+{% endblock %}

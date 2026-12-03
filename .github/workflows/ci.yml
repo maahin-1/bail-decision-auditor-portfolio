@@ -1,0 +1,77 @@
+# Private-data-free checks. Nothing here needs raw data, cloud credentials, private artifacts, a GPU or any local file of the owner.
+# The real-data benchmark, the court comparison and the label checks need private inputs and are NOT run here; they are listed as not run
+# (see the "private-data checks" job), never silently passed.
+name: ci
+
+on:
+  push:
+  pull_request:
+
+permissions:
+  contents: read
+
+jobs:
+  python:
+    name: Python tests (invented fixtures, CPU only)
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.13"
+          cache: pip
+          cache-dependency-path: requirements-ci.txt
+      - name: Install the pinned CPU environment
+        run: python -m pip install -r requirements-ci.txt
+      - name: Run the test suite
+        run: python -m pytest -q
+      - name: Synthetic train, evaluate, save, reload, replay (invented data)
+        run: python scripts/run_synthetic_demo.py --out "$RUNNER_TEMP/synthetic_demo"
+      - name: The committed public snapshot verifies (schema and content checks)
+        run: python scripts/build_public_snapshot.py --verify
+      - name: Local documentation links and historical-evidence references resolve
+        run: python scripts/check_doc_links.py
+
+  dashboard:
+    name: Dashboard (public snapshot) tests, types and build
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.13"
+          cache: pip
+          cache-dependency-path: requirements-ci.txt
+      - run: python -m pip install -r requirements-ci.txt
+      - name: Install the public snapshot as the dashboard's data
+        run: python scripts/install_public_snapshot.py
+      - uses: actions/setup-node@v4
+        with:
+          node-version: "24"
+          cache: npm
+          cache-dependency-path: dashboard/package-lock.json
+      - name: Install dashboard dependencies
+        working-directory: dashboard
+        run: npm ci
+      - name: Type check
+        working-directory: dashboard
+        run: npx tsc --noEmit
+      - name: Tests (single worker; per-record tests are skipped because the snapshot has no per-record data)
+        working-directory: dashboard
+        run: npx vitest run --pool=forks --no-file-parallelism
+      - name: Build
+        working-directory: dashboard
+        run: npm run build
+
+  private-data-checks:
+    name: Private-data checks (not run in public CI)
+    if: false          # shows as skipped, never as a pass: nothing below runs
+    runs-on: ubuntu-latest
+    steps:
+      - name: List what is not run here
+        run: |
+          echo "NOT RUN: the real-data development benchmark (needs the private target-status table)"
+          echo "NOT RUN: building the full research release (needs the unified case table, larger-data parquet files and order metadata)"
+          echo "NOT RUN: exporting the benchmark summary (needs the private evidence bundle and registry)"
+          echo "NOT RUN: label checks that need a person or a model reader"
+          echo "These run in the private research workspace only; see docs/REPRODUCE.md, path (b)."

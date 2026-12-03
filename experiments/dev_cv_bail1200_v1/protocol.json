@@ -1,0 +1,130 @@
+{
+  "protocol_id": "dev_cv_bail1200_v1",
+  "protocol_version": 1,
+  "recorded_before_first_run": true,
+  "evaluation_label": "development/CV on previously exposed data",
+  "question": "Do the three fixed CPU models below agree with the source annotation of the bail outcome on held-out Bail1200 records, and which one should be the provisional champion for an offline pipeline demonstration?",
+  "interpretation_limits": [
+    "This is an internal development benchmark of agreement with the source's own annotation of the bail outcome. It is not verified legal accuracy and it is not prediction of pending cases.",
+    "Every record has been looked at in earlier work (the earlier 200-case test is consumed, and the same records were used in earlier model comparisons). Nothing here is a new untouched test set, and the scores must not be compared directly with the historical mixed-source .674 / .715 experiment, whose training included 137 records that are now quarantined.",
+    "Model selection and evaluation use the same cross-validation folds, so the selected model's score is a development estimate and is optimistic to an unknown degree. It is not an unbiased estimate of performance on new data.",
+    "Outcome-phrase masking removes known wording that states the decision. It does not establish that the remaining text is facts-only: other wording in a summary can still reveal or correlate with the outcome.",
+    "Probabilities are reported for transparency. They are not calibrated unless a calibration step is fitted, and none is fitted here.",
+    "Fold-to-fold spread is reported as variation. It is not a confidence interval."
+  ],
+  "dataset": {
+    "table": "data/processed/unified_cases.targets_v2.csv",
+    "table_role": "the current target-status table (ingestion.target_status)",
+    "frame_mode": "validated",
+    "admitted": {
+      "bail_target_status": ["source_annotated"],
+      "source_dataset": ["bail1200"],
+      "why": "Phase 2 admits only the source-annotated Bail1200 records. Quarantined (ILDC inferred) rows are excluded by the validated frame. Adjudicated rows would be out of scope for this phase and are counted, not used. Provisional AI reviews are not targets and never enter."
+    },
+    "target": {
+      "column": "bail_target",
+      "classes": {"bail_denied": 0, "bail_granted": 1},
+      "positive_class": "bail_granted",
+      "meaning": "Bail1200's own annotation of the bail outcome (Granted / Rejected) as carried into the target-status table. It is the dataset's label, not a verified reading of each order."
+    },
+    "model_input": "fact_summary after outcome-phrase masking (modeling.prepare.mask_outcome_phrases)",
+    "counts_policy": "Counts are recorded from the table at run time and written to the dataset manifest. Earlier work observed 1,200 usable and 137 quarantined rows; this protocol does not require those numbers, and a different count is reported as a difference, not corrected.",
+    "diagnostic_only_inputs": {
+      "raw_table": "data/raw/indian_bail_judgments.csv",
+      "join": "unified case_id 'bail1200_<n>' = raw case_id <n>",
+      "fields": ["case_title", "accused_name"],
+      "use": "related-matter sharing is counted across folds as a diagnostic. These fields are not in the target-status table, are not used to build folds, and never reach a model."
+    }
+  },
+  "preprocessing": {
+    "masking": "modeling.prepare.OUTCOME_PHRASE_PATTERN, applied to fact_summary, whitespace collapsed",
+    "other_cleaning": "none; lower-casing and tokenisation happen inside the fitted vectorizers",
+    "fit_scope": "every learned transformation (vocabulary, inverse document frequencies, scaling of any kind, class prior) is fitted inside each training fold and on the final refit only; held-out text never reaches a fit"
+  },
+  "grouping": {
+    "group_key": "lower-cased, whitespace-collapsed masked text (identical normalized model inputs are one group)",
+    "group_id": "'g' + first 16 hex digits of SHA-256 of the group key; stable across runs and row order; full key hash kept in the manifest",
+    "conflicting_label_groups": "reported with their case ids; kept whole; labels are never altered",
+    "related_matter_controls": {
+      "possible": ["exact identical normalized model input (enforced as groups)", "near-duplicate text similarity (descriptive diagnostic only, threshold below)", "shared case_title or accused_name from the raw table (descriptive diagnostic only)"],
+      "not_possible": ["a docket, CNR or case number linking related orders: not present in the table or the raw file", "party or judge identity as a reliable matter key: names repeat for unrelated matters and are missing for some rows", "time or court holdout generalization claims: the folds are not blocked by court or year"],
+      "near_duplicate_similarity_threshold": 0.9,
+      "near_duplicate_representation": "word 1-2 gram TF-IDF fitted on the training fold, cosine similarity of each held-out case to its nearest training case"
+    }
+  },
+  "folds": {
+    "scheme": "stratified grouped k-fold (sklearn StratifiedGroupKFold)",
+    "n_splits": 5,
+    "shuffle": true,
+    "seed": 2026,
+    "stratify_on": "label",
+    "row_order": "rows are sorted by (group_id, case_id) before splitting so the assignment does not depend on input order",
+    "assertions": ["no group appears in both the training and held-out part of any fold", "every case is held out in exactly one fold", "training and held-out parts of each fold partition the admitted data"],
+    "recorded": "fold membership per case (fold manifest) with a content hash"
+  },
+  "models": [
+    {
+      "id": "A_constant_train_majority",
+      "complexity_rank": 0,
+      "family": "constant_train_majority",
+      "description": "Predicts the most frequent class of the training fold (tie goes to bail_denied, as modeling.metrics.train_majority_class) for every case, and reports the training fold's class shares as its probabilities. Refitted from training labels in every fold.",
+      "params": {"tie_class": 0}
+    },
+    {
+      "id": "B_word_tfidf_lr",
+      "complexity_rank": 1,
+      "family": "tfidf_logreg",
+      "description": "The existing lexical baseline: word 1-2 gram TF-IDF and class-balanced logistic regression (same settings as modeling.baselines.tfidf_baseline_predict).",
+      "vectorizers": [
+        {"name": "word", "analyzer": "word", "ngram_range": [1, 2], "min_df": 2, "sublinear_tf": true, "max_features": 50000}
+      ],
+      "classifier": {"type": "LogisticRegression", "max_iter": 2000, "class_weight": "balanced", "random_state": 2026}
+    },
+    {
+      "id": "C_char_word_lr",
+      "complexity_rank": 2,
+      "family": "tfidf_logreg",
+      "description": "One fixed char+word linear variant: the word 1-2 gram TF-IDF block of model B plus a character 2-5 gram (word-boundary) TF-IDF block, concatenated, with the same class-balanced logistic regression.",
+      "vectorizers": [
+        {"name": "word", "analyzer": "word", "ngram_range": [1, 2], "min_df": 2, "sublinear_tf": true, "max_features": 50000},
+        {"name": "char", "analyzer": "char_wb", "ngram_range": [2, 5], "min_df": 2, "sublinear_tf": true, "max_features": 100000}
+      ],
+      "classifier": {"type": "LogisticRegression", "max_iter": 2000, "class_weight": "balanced", "random_state": 2026}
+    }
+  ],
+  "no_search": "No hyperparameter search, no transformer or GPU training, no new data. The three configurations above are the whole comparison.",
+  "metrics": {
+    "primary": {
+      "name": "macro_f1",
+      "definition": "unweighted mean of the F1 of class 0 (bail_denied) and class 1 (bail_granted)",
+      "aggregation": "computed on each fold's held-out predictions, then averaged with equal weight over the folds"
+    },
+    "also_reported": ["accuracy", "per-class precision, recall and F1", "confusion matrix", "macro-F1 and accuracy on the combined out-of-fold predictions", "Brier score, log loss and a reliability table (uncalibrated)", "constant-baseline accuracy per fold from the training fold's majority class", "fit time and batch-inference time"],
+    "reliability_bins": 10,
+    "variation": "per-fold values plus their minimum, maximum and standard deviation (ddof=1), labelled as fold variation and not as an interval"
+  },
+  "selection": {
+    "rule": "Rank models by the primary metric. Models whose mean per-fold macro-F1 is within the tie tolerance of the best are tied; among tied models the champion is the one with the lowest complexity_rank, and if still tied the lower mean per-fold log loss.",
+    "tie_tolerance": 0.005,
+    "tie_tolerance_basis": "a fixed engineering margin chosen before the run to prefer the simpler model when scores are practically equal; it is not a statistical threshold",
+    "label": "provisional champion",
+    "final_refit": "the champion configuration is refitted on all admitted development data once; that fit is an engineering artifact whose own score is not an evaluation"
+  },
+  "persistence": {
+    "formats": "joblib pickle of the fitted sklearn Pipeline, with a SHA-256 checked before every load. A pickle can run code when loaded: artifacts are private, checksummed and loaded only after the checksum matches.",
+    "evaluated_fold_pipelines": "kept for every model and fold, each with its evaluation batch (inputs and recorded predictions)",
+    "final_pipeline": "the champion refitted on all admitted data, with a recorded engineering replay batch",
+    "reload_contracts": {
+      "fold_pipeline": "reload reproduces its saved held-out predictions: labels identical, probabilities within 1e-9",
+      "final_pipeline": "reload reproduces the pipeline's own recorded batch output: labels identical, probabilities within 1e-9. This is an engineering check, not evidence about unseen data."
+    },
+    "interface": "offline file-to-file replay only; no endpoint scores arbitrary text"
+  },
+  "outputs": {
+    "root": "artifacts/experiments/dev_cv_bail1200_v1/<run_id>/",
+    "private_and_ignored": true,
+    "files": ["run_manifest.json", "dataset_manifest.json", "fold_manifest.csv", "fold_summary.json", "predictions_oof.parquet", "metrics.json", "selection.json", "verification.json", "error_analysis.json", "error_analysis.md", "MODEL_CARD.md", "REPRODUCE.txt", "plots/*.png", "models/**", "eval_batches/**", "bundle_manifest.json"],
+    "registry": "artifacts/experiments/registry.json (local JSON; no tracking server)"
+  },
+  "recorded_with_every_run": ["protocol sha256", "dataset table sha256 and admitted-frame sha256", "preprocessing hash", "fold manifest hash", "model configuration hash", "code revision and source-file hash", "python and library versions", "model artifact checksums"]
+}

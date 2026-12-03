@@ -1,0 +1,76 @@
+{% extends "base.html" %}
+{% block content %}
+<h1>External check: a third-party dataset</h1>
+<p class="lead">{{ ev.headline }}{% if ev.blocked_reason %} {{ ev.blocked_reason }}{% endif %}</p>
+<p>This is a separate, exploratory run of the same audit method on a third-party copy of the IBPS bail dataset (five High Courts, {{ ev.total }} judgments, {{ ev.eligible }} eligible). It is not part of the pre-registered audit on the main dataset, the copy's origin cannot be verified, and its outcomes were extracted from judgments by an unknown process. It describes this copy, not the courts.</p>
+
+<h2>Can the labels be trusted?</h2>
+<div class="table-wrap">
+<table>
+  <thead><tr><th>Check</th><th>Measured</th><th>Bar that was set</th><th>Result</th></tr></thead>
+  <tbody>
+  <tr>
+    <td>Outcome labels, random sample of {{ ev.label.n }} read on {{ ev.label.read_on }}</td>
+    <td>{{ ev.label.correct }} clearly correct, {{ ev.label.arguable }} arguable, {{ ev.label.wrong }} wrong</td>
+    <td>At least {{ ev.label.min_correct }} of {{ ev.label.n }} clearly correct</td>
+    <td>{% if ev.label.passed %}<span class="badge v-passed">Passed</span>{% else %}<span class="badge v-failed">Failed</span>{% endif %}</td>
+  </tr>
+  </tbody>
+</table>
+</div>
+<p>The extracted outcome was compared with the extracted reasoning text, not with the original judgments, by one reader. A sample of {{ ev.label.n }} cannot separate 88% from 90% accuracy, and moving a single case would change the result. The rule was applied exactly as written before the run.</p>
+
+<h2>Court results</h2>
+<p>Each court is compared with the other courts' grant rates for the same offense type and bail type. Courts that stand out are left out of the others' reference one at a time, so a court's baseline can be as few as one or two courts. A headline finding also needs three further analyses to agree and a gap of at least {{ ev.min_gap }} points.</p>
+<div class="table-wrap">
+<table>
+  <thead><tr><th>Court</th><th>Cases</th><th>Granted</th><th>Expected</th><th>Gap</th><th>q-value</th><th>Status</th></tr></thead>
+  <tbody>
+  {% for c in ev.courts %}
+  <tr><td>{{ c.name }}</td><td class="num">{{ c.n }}</td><td class="num">{{ c.observed_rate }}</td>
+      <td class="num">{{ c.expected_rate }}</td><td class="num">{{ c.diff }}</td><td class="num">{{ c.q }}</td>
+      <td><span class="badge s-{{ c.status|replace(' ', '-') }}">{{ c.status_short }}</span></td></tr>
+  {% endfor %}
+  </tbody>
+</table>
+</div>
+<h3>How each result was reached</h3>
+<table>
+  <thead><tr><th>Court</th><th>Compared with</th><th>Punishment tier</th><th>Prior record</th><th>Filing year</th><th>Reading</th></tr></thead>
+  <tbody>
+  {% for c in ev.courts %}
+  <tr><td>{{ c.name }}</td><td>{{ c.reference }}</td>
+      {% for k in c.checks %}<td>{% if not k.tested %}Not tested{% elif k.flagged %}Flagged (q {{ k.q }}){% else %}Not flagged (q {{ k.q }}){% endif %}</td>{% endfor %}
+      <td>{{ c.status_phrase }}</td></tr>
+  {% endfor %}
+  </tbody>
+</table>
+
+<h2>How much can this check detect?</h2>
+<p>Share of {{ ev.trials }} simulated trials in which a planted drop in one court's grant rate was flagged. With this many cases even small drops are always flagged by the main analysis, so the limit here is data quality, not sample size. Without a planted drop, the main analysis flagged a court in {{ ev.null_main }} of trials and a headline finding in {{ ev.null_robust }}.</p>
+<div class="bars">
+  {% for p in ev.power %}
+  <div class="bar-row">
+    <span class="bar-label">{{ p.points }}-point drop</span>
+    <span class="bar-track" aria-hidden="true">
+      <span class="bar bar-main" style="width: {{ p.main_width }}%"></span>
+      <span class="bar bar-robust" style="width: {{ p.robust_width }}%"></span>
+    </span>
+    <span class="bar-values">main analysis {{ p.main }}; headline finding {{ p.robust }}</span>
+  </div>
+  {% endfor %}
+</div>
+
+<h2>Cases used</h2>
+<p>{{ ev.eligible }} of {{ ev.total }} cases were eligible.</p>
+<table>
+  <thead><tr><th>Reason set aside</th><th>Cases</th></tr></thead>
+  <tbody>{% for e in ev.exclusions %}<tr><td>{{ e.label }}</td><td class="num">{{ e.n }}</td></tr>{% endfor %}</tbody>
+</table>
+
+<h2>What this check cannot tell you</h2>
+<ul>
+  {% for c in ev.caveats %}<li>{{ c }}</li>{% endfor %}
+</ul>
+<p>Source data fingerprint of this check: {{ ev.data_hash_short }}</p>
+{% endblock %}

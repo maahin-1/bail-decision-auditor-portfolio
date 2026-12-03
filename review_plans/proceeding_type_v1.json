@@ -1,0 +1,44 @@
+{
+  "plan_id": "proceeding_type_v1",
+  "purpose": "Measure how often the heading rule for cancellation status (cancellation_heading_cue_v1) is wrong in BOTH directions: cancellations it misses among orders where no cancellation cue was detected, and merits applications it wrongly flags among orders with a cue. Reviewers read each order (full document available) and record proceeding_type, bail_type, result_clarity and extraction_confidence. Reviewing only the orders the rule excluded cannot measure its misses, so the sample must include cue-negative (false) orders as well as cue-positive (true) and unknown ones, with court and year coverage.",
+  "version_note": "Template. Not frozen. A legal or domain reviewer must set the sample sizes per stratum (large for the false stratum, where misses are rare), the expected margins, the subgroup minimum and the pass and abstain rules BEFORE any label is made; `review_tool.py freeze` refuses until every required field is filled. Sample sizes follow the margin each claim needs (sampling.n_for_margin).",
+  "strata_columns": [
+    "court",
+    "year",
+    "cancellation_status"
+  ],
+  "per_stratum": null,
+  "reserve_per_stratum": null,
+  "seed": 20261112,
+  "replacement_policy": "An order whose file cannot be read is replaced by the next reserve order of the same stratum, in the seeded order drawn in advance; every replacement is logged.",
+  "expected_margin_at_p": null,
+  "subgroup_minimum": null,
+  "pass_rule": null,
+  "abstain_rule": null,
+  "approved_by": null,
+  "also_required": [
+    "category_definitions",
+    "allocation_and_subgroup_coverage",
+    "adjudication_procedure",
+    "estimation_plan"
+  ],
+  "category_definitions": null,
+  "allocation_and_subgroup_coverage": null,
+  "adjudication_procedure": null,
+  "estimation_plan": null,
+  "reviewer_decisions_needed": {
+    "category_definitions": "The proceeding categories (merits bail, cancellation, interim-bail extension, suspension of sentence, surrender, appeal, other), the evidence each needs in the order text, and how mixed or ambiguous orders are labelled or abstained.",
+    "allocation_and_subgroup_coverage": "Sample per court, year and cancellation-status stratum, and the smallest subgroup that gets its own estimate.",
+    "adjudication_procedure": "Who reads, which orders get a second reader, who adjudicates disagreements, and what is recorded.",
+    "estimation_plan": "How strata are weighted to population rates (N_h over N, or another stated design). Two estimands, reported SEPARATELY and each with an interval: (1) the share of retained cue-negative orders that contain a missed proceeding (estimated from the cue-negative stratum alone); (2) the rule's sensitivity, which needs the true proceeding type across ALL strata (missed cancellations in the cue-negative stratum, true cancellations in the cue-positive stratum), weighted back to stratum sizes. Unknown-status orders are reported as their own stratum."
+  },
+  "frame": "review_frame_four_court_v2 (review_frame_v2; the v1 files stay as history and are refused for new work because they did not bind the membership flags): every order of the four-court source table features_v2_validated4_parser2_status1_ruleB.parquet (cue-positive, cue-negative and unknown, every court and year), built by scripts/build_review_frame.py with a manifest whose digest covers its own content and which hashes identities, the measurements, the membership flags, the sampling-exclusion reasons and the policy. It replaces the eight-court table that was named here before: that table lacked 4,752 of the headline's orders (all Jharkhand), so a sample from it could not speak for the headline. The eight-court diagnostic set is not a target of this plan; its orders outside the four courts are out of scope and any claim is limited to the four courts.",
+  "frame_domains": "in_headline (orders the headline counts) and in_source_population (the sampling universe) are recorded as membership flags; whether the headline flag is also a stratum is a reviewer decision under allocation_and_subgroup_coverage. Orders whose file cannot be read stay in the frame with a sampling_exclusion_reason and their population count.",
+  "fields_to_review": [
+    "proceeding_type",
+    "bail_type",
+    "result_clarity",
+    "extraction_confidence"
+  ],
+  "second_reader": "A second reader labels at least the subgroup the reviewer designates; disagreements go to adjudication with provenance."
+}

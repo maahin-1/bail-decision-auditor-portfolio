@@ -1,0 +1,33 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>{{ title }} | Bail Decision Consistency Audit</title>
+<link rel="stylesheet" href="{{ root }}static/report.css">
+</head>
+<body>
+<header class="site">
+  <div class="wrap">
+    <p class="brand">Bail Decision Consistency Audit</p>
+    <nav aria-label="Main">
+      <a href="{{ root }}index.html"{% if active == 'scorecard' %} aria-current="page"{% endif %}>Reliability scorecard</a>
+      <a href="{{ root }}findings.html"{% if active == 'findings' %} aria-current="page"{% endif %}>Findings</a>
+      <a href="{{ root }}regions/index.html"{% if active == 'regions' %} aria-current="page"{% endif %}>Regions</a>
+      <a href="{{ root }}groups/index.html"{% if active == 'groups' %} aria-current="page"{% endif %}>Comparison groups</a>
+      {% if has_external %}<a href="{{ root }}external.html"{% if active == 'external' %} aria-current="page"{% endif %}>External check</a>
+      {% endif %}<a href="{{ root }}method.html"{% if active == 'method' %} aria-current="page"{% endif %}>Method</a>
+    </nav>
+  </div>
+</header>
+<main class="wrap">
+{% block content %}{% endblock %}
+</main>
+<footer class="site">
+  <div class="wrap">
+    <p>Aggregate research statistics about already-decided cases. This is not legal advice and does not assess any individual case.</p>
+    <p>Source data fingerprint: {{ data_hash_short }}</p>
+  </div>
+</footer>
+</body>
+</html>

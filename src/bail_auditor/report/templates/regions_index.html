@@ -1,0 +1,28 @@
+{% extends "base.html" %}
+{% block content %}
+<h1>Regions</h1>
+<p>Each region with at least {{ rv.min_cases }} eligible cases was tested. The comparison asks how many bail grants a region would have had if its cases were decided at the other regions' rates for the same offense type and bail type.</p>
+<div class="table-wrap">
+<table>
+  <thead><tr><th>Region</th><th>Cases</th><th>Granted</th><th>Expected</th><th>Difference</th><th>q-value</th><th>Status</th></tr></thead>
+  <tbody>
+  {% for r in rv.tested %}
+  <tr><td><a href="{{ r.slug }}.html">{{ r.name }}</a></td><td class="num">{{ r.n }}</td>
+      <td class="num">{{ r.observed_rate }}</td><td class="num">{{ r.expected_rate }}</td>
+      <td class="num">{{ r.diff }}</td><td class="num">{{ r.q }}</td>
+      <td><span class="badge s-{{ r.status|replace(' ', '-') }}">{{ r.status_short }}</span></td></tr>
+  {% endfor %}
+  </tbody>
+</table>
+</div>
+{% if rv.untested %}
+<h2>Regions too small to test</h2>
+<p>These regions have fewer than {{ rv.min_cases }} eligible cases and were not compared.</p>
+<table>
+  <thead><tr><th>Region</th><th>Eligible cases</th></tr></thead>
+  <tbody>
+  {% for r in rv.untested %}<tr><td>{{ r.name }}</td><td class="num">{{ r.n }}</td></tr>{% endfor %}
+  </tbody>
+</table>
+{% endif %}
+{% endblock %}

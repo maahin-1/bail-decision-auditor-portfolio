@@ -1,0 +1,12 @@
+# CPU-only environment for the development benchmark (scripts/run_dev_benchmark.py and tests/modeling/test_devcv_*.py).
+# No torch, transformers or GPU. These exact versions were installed into a fresh virtual environment and the benchmark tests and the
+# run were executed there (Python 3.13, Windows 11, November 2026). Other versions may work; a different scikit-learn can change the
+# fold assignment or the fitted weights, so compare the hashes in run_manifest.json before comparing numbers.
+numpy==2.5.1
+pandas==3.0.6
+scikit-learn==1.9.1
+scipy==1.18.1
+joblib==1.6.0
+pyarrow==25.0.1
+matplotlib==3.11.0
+pytest==9.1.1

@@ -1,0 +1,56 @@
+{% extends "base.html" %}
+{% block content %}
+<h1>Method and settings</h1>
+<h2>What the audit does</h2>
+<ol>
+  <li>It keeps only eligible cases (see the table below) and places each in a comparison group of the same crime type and bail type.</li>
+  <li>For each region it works out how many bail grants the region's cases would have received if they had been decided at the other regions' grant rate for the same group.</li>
+  <li>A permutation test, stratified by group, gives a p-value. A region that is flagged is left out of the other regions' reference and the test is repeated until the flagged set stops changing.</li>
+  <li>p-values are adjusted for the number of regions tested (Benjamini-Hochberg).</li>
+  <li>A region is a headline finding only if the main analysis flags it and both the punishment-tier analysis and the criminal-history analysis confirm it in the same direction.</li>
+  <li>The detection limit comes from planting a drop in one region on the real case structure with simulated outcomes, and running the full audit.</li>
+</ol>
+
+<h2>Settings fixed in advance</h2>
+<table>
+  <thead><tr><th>Setting</th><th>Value</th></tr></thead>
+  <tbody>{% for c in mv.config %}<tr><td>{{ c.key }}</td><td>{{ c.value }}</td></tr>{% endfor %}</tbody>
+</table>
+
+<h2>Eligibility</h2>
+<p>{{ mv.eligible }} of {{ mv.total }} cases were eligible.</p>
+<table>
+  <thead><tr><th>Reason set aside</th><th>Cases</th></tr></thead>
+  <tbody>{% for e in mv.exclusions %}<tr><td>{{ e.label }}</td><td class="num">{{ e.n }}</td></tr>{% endfor %}</tbody>
+</table>
+
+<h2>Cases without a punishment tier</h2>
+<p>The punishment-tier check needs an IPC section. {{ mv.tier_dropped }} eligible cases have none and drop out of that check, so a difference driven by them cannot become a headline finding.</p>
+<table>
+  <thead><tr><th>Crime type</th><th>Cases without a tier</th></tr></thead>
+  <tbody>{% for u in mv.tier_unknown %}<tr><td>{{ u.crime_type }}</td><td class="num">{{ u.n }}</td></tr>{% endfor %}</tbody>
+</table>
+
+<h2>Cross-check of crime-type labels</h2>
+<p>Each crime type is checked against the law sections cited in the case. {{ mv.mismatches }} cases did not match.{% if mv.not_checked %} Not checked: {{ mv.not_checked|join(', ') }}.{% endif %}</p>
+<table>
+  <thead><tr><th>Crime type</th><th>Cases</th><th>Checkable</th><th>Consistent</th></tr></thead>
+  <tbody>{% for a in mv.annotation %}<tr><td>{{ a.crime_type }}</td><td class="num">{{ a.n }}</td><td class="num">{{ a.checkable }}</td><td class="num">{{ a.share }}</td></tr>{% endfor %}</tbody>
+</table>
+
+<h2>Analyses added after the result was known</h2>
+<table>
+  <thead><tr><th>Analysis</th><th>Added</th><th>Source file</th></tr></thead>
+  <tbody>{% for p in mv.posthoc %}<tr><td>{{ p.title }}</td><td>{{ p.date }}</td><td>{{ p.file }}</td></tr>{% endfor %}</tbody>
+</table>
+<p>None of them changes a pre-registered status.</p>
+
+<h2>Earlier phases</h2>
+<table>
+  <thead><tr><th>Phase</th><th>Recorded</th><th>Source</th></tr></thead>
+  <tbody>{% for h in mv.history %}<tr><td>{{ h.phase }}</td><td>{{ h.date }}</td><td>{{ h.source }}</td></tr>{% endfor %}</tbody>
+</table>
+
+<h2>Data fingerprint</h2>
+<p>Full SHA-256 of the case table used: <code>{{ mv.data_hash }}</code></p>
+{% endblock %}

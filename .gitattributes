@@ -1,0 +1,6 @@
+# JSON that is checked by hash (the public snapshot's release files, the committed assessment and specs) must keep its exact bytes on every platform:
+# no line-ending conversion, or a Windows checkout with autocrlf would fail its own SHA-256 verification.
+*.json -text
+public_snapshot/** -text
+# Shell and workflow files must keep LF.
+.github/** text eol=lf

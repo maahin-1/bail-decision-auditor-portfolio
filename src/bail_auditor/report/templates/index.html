@@ -1,0 +1,73 @@
+{% extends "base.html" %}
+{% block content %}
+<h1>Reliability scorecard</h1>
+<p class="lead">{{ sc.headline }}</p>
+<p>{{ sc.limit }}</p>
+
+<h2>What was checked and how it went</h2>
+<div class="table-wrap">
+<table>
+  <thead><tr><th>Check</th><th>Measured</th><th>Bar that was set</th><th>Result</th><th>Recorded</th></tr></thead>
+  <tbody>
+  {% for r in sc.rows %}
+  <tr>
+    <td>{{ r.check }}</td>
+    <td>{{ r.measured }}</td>
+    <td>{{ r.bar }}</td>
+    <td><span class="badge v-{{ r.verdict }}">{{ r.verdict_label }}</span></td>
+    <td>{{ r.recorded }}</td>
+  </tr>
+  {% endfor %}
+  </tbody>
+</table>
+</div>
+
+<h2>How much can this audit detect?</h2>
+<p>Share of simulated trials in which a planted drop in grant rate in one region was flagged. Outcomes were simulated on the real case structure, so these figures describe the audit, not the courts.</p>
+<p class="legend"><span class="key key-main"></span> main analysis flags a region <span class="key key-robust"></span> confirmed as a headline finding</p>
+<div class="bars">
+  {% for p in sc.power %}
+  <div class="bar-row">
+    <span class="bar-label">{{ p.points }}-point drop</span>
+    <span class="bar-track" aria-hidden="true">
+      <span class="bar bar-main" style="width: {{ p.main_width }}%"></span>
+      <span class="bar bar-robust" style="width: {{ p.robust_width }}%"></span>
+    </span>
+    <span class="bar-values">main analysis {{ p.main }}; headline finding {{ p.robust }}</span>
+  </div>
+  {% endfor %}
+</div>
+
+<details>
+  <summary>Detection by region</summary>
+  <p>Share of simulated trials in which the drop was confirmed as a headline finding, for each region on its own. Each cell rests on only a handful of trials, so treat it as a rough guide: small regions are far harder to read than large ones.</p>
+  <div class="table-wrap">
+  <table>
+    <thead><tr><th>Region</th><th>Cases</th>{% for h in sc.power_by_region.heads %}<th>{{ h }}</th>{% endfor %}</tr></thead>
+    <tbody>
+    {% for r in sc.power_by_region.rows %}
+    <tr><td>{{ r.name }}</td><td class="num">{{ r.n }}</td>{% for c in r.cells %}<td class="num">{{ c }}</td>{% endfor %}</tr>
+    {% endfor %}
+    </tbody>
+  </table>
+  </div>
+</details>
+
+<h2>Cases used</h2>
+<p>{{ sc.eligible }} of {{ sc.total }} cases were eligible. The rest were set aside for these reasons:</p>
+<table>
+  <thead><tr><th>Reason</th><th>Cases</th></tr></thead>
+  <tbody>
+  {% for e in sc.exclusions %}<tr><td>{{ e.label }}</td><td class="num">{{ e.n }}</td></tr>{% endfor %}
+  </tbody>
+</table>
+
+<h2>What this report cannot tell you</h2>
+<ul>
+  {% for c in sc.caveats %}<li>{{ c }}</li>{% endfor %}
+</ul>
+<h3>Factors not adjusted for</h3>
+<ul>
+  {% for u in sc.unadjusted %}<li>{{ u }}</li>{% endfor %}
+</ul>
+{% endblock %}
