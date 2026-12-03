@@ -46,8 +46,8 @@ def test_this_repository_has_no_broken_local_link_and_its_evidence_resolves():
 
 def test_links_that_leave_the_tree_or_use_reference_or_href_syntax_are_found(tmp_path):
     root = _tree(tmp_path)
-    (root / "docs" / "C.md").write_text("[out](../../outside.md)\n[ref]: b.md\n[ref2]: Missing.md\n<a href=\"gone.md\">x</a>\n~~~\n[fenced](nothere.md)\n~~~\n", encoding="utf-8")
+    (root / "docs" / "C.md").write_text("[out](../../outside.md)\n[ref]: B.md\n[ref2]: Missing.md\n<a href=\"gone.md\">x</a>\n~~~\n[fenced](nothere.md)\n~~~\n", encoding="utf-8")
     found = C.broken_links(root)
     assert "docs/C.md:1: ../../outside.md" in found
     assert "docs/C.md:3: Missing.md" in found and "docs/C.md:4: gone.md" in found
-    assert not any("nothere" in p for p in found) and not any(p.endswith(": b.md") for p in found)
+    assert not any("nothere" in p for p in found) and not any(p.endswith(": B.md") for p in found)

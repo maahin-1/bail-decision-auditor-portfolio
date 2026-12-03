@@ -57,7 +57,7 @@ describe("route titles", () => {
   it("changing the experiments view updates the document title and keeps focus on the button", async () => {
     app("/experiments");
     await waitFor(() => expect(heading()).not.toBeNull());
-    expect(document.title).toBe(`ML experiments - ${APP_TITLE}`);
+    await waitFor(() => expect(document.title).toBe(`ML experiments - ${APP_TITLE}`));   // the title is set in an effect that can flush just after the heading appears
     const button = screen.getByRole("button", { name: "Leakage and robustness lab" });
     button.focus();
     fireEvent.click(button);
@@ -75,7 +75,7 @@ describe("route titles", () => {
   it("the open page's document title is its own, on first load and after each route change", async () => {
     app("/lookup");
     await waitFor(() => expect(heading()).not.toBeNull());
-    expect(document.title).toBe(`Precedent lookup - ${APP_TITLE}`);
+    await waitFor(() => expect(document.title).toBe(`Precedent lookup - ${APP_TITLE}`));
     fireEvent.click(desktopLink("Method and limits"));
     await waitFor(() => expect(document.title).toBe(`Method and limits - ${APP_TITLE}`));
   });
